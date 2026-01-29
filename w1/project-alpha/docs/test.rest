@@ -1,0 +1,498 @@
+### Project Alpha API - REST Client Tests
+### Base URL
+@baseUrl = http://localhost:8000
+@apiUrl = {{baseUrl}}/api/v1
+
+### Variables for testing (will be set from responses)
+@tagId = 1
+@ticketId = 1
+
+################################################################################
+### 1. Health Check & Root
+################################################################################
+
+### 1.1 Health Check
+GET {{baseUrl}}/health
+Content-Type: application/json
+
+### 1.2 Root Endpoint
+GET {{baseUrl}}/
+Content-Type: application/json
+
+################################################################################
+### 2. Tags API
+################################################################################
+
+### 2.1 Get All Tags (Empty list initially)
+GET {{apiUrl}}/tags
+Content-Type: application/json
+
+### 2.2 Create Tag - Bug
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Bug",
+  "color": "#EF4444"
+}
+
+### 2.3 Create Tag - Feature
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Feature",
+  "color": "#10B981"
+}
+
+### 2.4 Create Tag - Enhancement
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Enhancement",
+  "color": "#3B82F6"
+}
+
+### 2.5 Create Tag - Documentation
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Documentation",
+  "color": "#F59E0B"
+}
+
+### 2.6 Create Tag - Urgent (with default color)
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Urgent"
+}
+
+### 2.7 Get All Tags (Should show all created tags)
+GET {{apiUrl}}/tags
+Content-Type: application/json
+
+### 2.8 Update Tag by ID
+PUT {{apiUrl}}/tags/1
+Content-Type: application/json
+
+{
+  "name": "Critical Bug",
+  "color": "#DC2626"
+}
+
+### 2.9 Update Tag - Partial Update (only name)
+PUT {{apiUrl}}/tags/2
+Content-Type: application/json
+
+{
+  "name": "New Feature"
+}
+
+### 2.10 Update Tag - Partial Update (only color)
+PUT {{apiUrl}}/tags/3
+Content-Type: application/json
+
+{
+  "color": "#6366F1"
+}
+
+### 2.11 Delete Tag by ID
+DELETE {{apiUrl}}/tags/5
+Content-Type: application/json
+
+### 2.12 Get All Tags (After deletion)
+GET {{apiUrl}}/tags
+Content-Type: application/json
+
+################################################################################
+### 3. Tickets API - CRUD Operations
+################################################################################
+
+### 3.1 Get All Tickets (Empty list initially)
+GET {{apiUrl}}/tickets
+Content-Type: application/json
+
+### 3.2 Create Ticket - Without Tags
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Fix login bug",
+  "description": "Users cannot login with valid credentials"
+}
+
+### 3.3 Create Ticket - With Single Tag
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Add dark mode support",
+  "description": "Implement dark mode theme for the application",
+  "tag_ids": [2]
+}
+
+### 3.4 Create Ticket - With Multiple Tags
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Improve API documentation",
+  "description": "Add comprehensive examples and use cases",
+  "tag_ids": [3, 4]
+}
+
+### 3.5 Create Ticket - Only Title (minimal)
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Database optimization needed"
+}
+
+### 3.6 Create Ticket - Complex Example
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Refactor authentication module",
+  "description": "The current authentication module needs refactoring for better maintainability and security. This includes:\n- Implementing JWT refresh tokens\n- Adding rate limiting\n- Improving error messages\n- Adding comprehensive logging",
+  "tag_ids": [1, 3]
+}
+
+### 3.7 Get All Tickets (After creation)
+GET {{apiUrl}}/tickets
+Content-Type: application/json
+
+### 3.8 Get Single Ticket by ID
+GET {{apiUrl}}/tickets/1
+Content-Type: application/json
+
+### 3.9 Get Ticket with Multiple Tags
+GET {{apiUrl}}/tickets/3
+Content-Type: application/json
+
+### 3.10 Update Ticket - Full Update
+PUT {{apiUrl}}/tickets/1
+Content-Type: application/json
+
+{
+  "title": "Fix critical login bug - URGENT",
+  "description": "Users cannot login with valid credentials. This is affecting production.",
+  "status": "pending",
+  "tag_ids": [1]
+}
+
+### 3.11 Update Ticket - Partial Update (only title)
+PUT {{apiUrl}}/tickets/2
+Content-Type: application/json
+
+{
+  "title": "Add dark mode and light mode toggle"
+}
+
+### 3.12 Update Ticket - Partial Update (only description)
+PUT {{apiUrl}}/tickets/3
+Content-Type: application/json
+
+{
+  "description": "Add comprehensive API documentation with OpenAPI/Swagger examples"
+}
+
+### 3.13 Update Ticket - Change Status to Completed
+PUT {{apiUrl}}/tickets/4
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+### 3.14 Update Ticket - Add Tags
+PUT {{apiUrl}}/tickets/4
+Content-Type: application/json
+
+{
+  "tag_ids": [1, 3]
+}
+
+### 3.15 Update Ticket - Remove All Tags
+PUT {{apiUrl}}/tickets/4
+Content-Type: application/json
+
+{
+  "tag_ids": []
+}
+
+### 3.16 Toggle Ticket Status (Pending → Completed)
+PATCH {{apiUrl}}/tickets/1/toggle-status
+Content-Type: application/json
+
+### 3.17 Toggle Ticket Status (Completed → Pending)
+PATCH {{apiUrl}}/tickets/1/toggle-status
+Content-Type: application/json
+
+### 3.18 Delete Ticket by ID
+DELETE {{apiUrl}}/tickets/5
+Content-Type: application/json
+
+################################################################################
+### 4. Tickets API - Filtering & Search
+################################################################################
+
+### 4.1 Filter Tickets - Status: Pending
+GET {{apiUrl}}/tickets?status=pending
+Content-Type: application/json
+
+### 4.2 Filter Tickets - Status: Completed
+GET {{apiUrl}}/tickets?status=completed
+Content-Type: application/json
+
+### 4.3 Filter Tickets - Status: All
+GET {{apiUrl}}/tickets?status=all
+Content-Type: application/json
+
+### 4.4 Filter Tickets - By Single Tag (OR mode)
+GET {{apiUrl}}/tickets?tags=1
+Content-Type: application/json
+
+### 4.5 Filter Tickets - By Multiple Tags (OR mode)
+GET {{apiUrl}}/tickets?tags=1,2
+Content-Type: application/json
+
+### 4.6 Filter Tickets - By Multiple Tags (AND mode)
+GET {{apiUrl}}/tickets?tags=1,3&tag_filter_mode=and
+Content-Type: application/json
+
+### 4.7 Search Tickets - By Title
+GET {{apiUrl}}/tickets?search=login
+Content-Type: application/json
+
+### 4.8 Search Tickets - By Title (case-insensitive)
+GET {{apiUrl}}/tickets?search=DARK
+Content-Type: application/json
+
+### 4.9 Combined Filter - Status + Tags
+GET {{apiUrl}}/tickets?status=pending&tags=1,2
+Content-Type: application/json
+
+### 4.10 Combined Filter - Status + Search
+GET {{apiUrl}}/tickets?status=pending&search=bug
+Content-Type: application/json
+
+### 4.11 Combined Filter - Status + Tags + Search
+GET {{apiUrl}}/tickets?status=pending&tags=1&search=fix
+Content-Type: application/json
+
+################################################################################
+### 5. Tickets API - Sorting
+################################################################################
+
+### 5.1 Sort by Created Date (Descending - default)
+GET {{apiUrl}}/tickets?sort_by=created_at&sort_order=desc
+Content-Type: application/json
+
+### 5.2 Sort by Created Date (Ascending)
+GET {{apiUrl}}/tickets?sort_by=created_at&sort_order=asc
+Content-Type: application/json
+
+### 5.3 Sort by Updated Date (Descending)
+GET {{apiUrl}}/tickets?sort_by=updated_at&sort_order=desc
+Content-Type: application/json
+
+### 5.4 Sort by Updated Date (Ascending)
+GET {{apiUrl}}/tickets?sort_by=updated_at&sort_order=asc
+Content-Type: application/json
+
+### 5.5 Sort by Title (Ascending - A to Z)
+GET {{apiUrl}}/tickets?sort_by=title&sort_order=asc
+Content-Type: application/json
+
+### 5.6 Sort by Title (Descending - Z to A)
+GET {{apiUrl}}/tickets?sort_by=title&sort_order=desc
+Content-Type: application/json
+
+### 5.7 Combined - Filter + Sort
+GET {{apiUrl}}/tickets?status=pending&sort_by=created_at&sort_order=asc
+Content-Type: application/json
+
+### 5.8 Combined - Search + Sort
+GET {{apiUrl}}/tickets?search=api&sort_by=title&sort_order=asc
+Content-Type: application/json
+
+################################################################################
+### 6. Edge Cases & Error Handling
+################################################################################
+
+### 6.1 Get Non-existent Ticket
+GET {{apiUrl}}/tickets/99999
+Content-Type: application/json
+
+### 6.2 Update Non-existent Ticket
+PUT {{apiUrl}}/tickets/99999
+Content-Type: application/json
+
+{
+  "title": "This should fail"
+}
+
+### 6.3 Delete Non-existent Ticket
+DELETE {{apiUrl}}/tickets/99999
+Content-Type: application/json
+
+### 6.4 Get Non-existent Tag
+GET {{apiUrl}}/tags/99999
+Content-Type: application/json
+
+### 6.5 Update Non-existent Tag
+PUT {{apiUrl}}/tags/99999
+Content-Type: application/json
+
+{
+  "name": "This should fail"
+}
+
+### 6.6 Delete Non-existent Tag
+DELETE {{apiUrl}}/tags/99999
+Content-Type: application/json
+
+### 6.7 Create Ticket - Empty Title (Should fail)
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "This should fail due to empty title"
+}
+
+### 6.8 Create Ticket - Missing Required Field (Should fail)
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "description": "Missing title field"
+}
+
+### 6.9 Create Tag - Invalid Color Format (Should fail)
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Invalid Color",
+  "color": "red"
+}
+
+### 6.10 Create Tag - Empty Name (Should fail)
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "",
+  "color": "#FF0000"
+}
+
+### 6.11 Create Ticket - With Non-existent Tag IDs
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Ticket with invalid tags",
+  "description": "This ticket references non-existent tag IDs",
+  "tag_ids": [9999, 9998]
+}
+
+### 6.12 Toggle Status - Non-existent Ticket
+PATCH {{apiUrl}}/tickets/99999/toggle-status
+Content-Type: application/json
+
+################################################################################
+### 7. Comprehensive Workflow Test
+################################################################################
+
+### 7.1 Create a Complete Workflow
+
+### Step 1: Create tags for the project
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Backend",
+  "color": "#8B5CF6"
+}
+
+###
+POST {{apiUrl}}/tags
+Content-Type: application/json
+
+{
+  "name": "Frontend",
+  "color": "#EC4899"
+}
+
+### Step 2: Create tickets with the new tags
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Implement user authentication API",
+  "description": "Create RESTful API endpoints for user authentication",
+  "tag_ids": [6]
+}
+
+###
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Design login page UI",
+  "description": "Create beautiful and responsive login page",
+  "tag_ids": [7]
+}
+
+###
+POST {{apiUrl}}/tickets
+Content-Type: application/json
+
+{
+  "title": "Integrate frontend with auth API",
+  "description": "Connect login page with backend authentication endpoints",
+  "tag_ids": [6, 7]
+}
+
+### Step 3: View all tickets with backend tag
+GET {{apiUrl}}/tickets?tags=6
+Content-Type: application/json
+
+### Step 4: Complete a ticket
+PATCH {{apiUrl}}/tickets/6/toggle-status
+Content-Type: application/json
+
+### Step 5: View only pending tickets
+GET {{apiUrl}}/tickets?status=pending
+Content-Type: application/json
+
+### Step 6: Search for authentication-related tickets
+GET {{apiUrl}}/tickets?search=auth
+Content-Type: application/json
+
+################################################################################
+### 8. Performance & Load Testing Queries
+################################################################################
+
+### 8.1 Get All Data at Once
+GET {{apiUrl}}/tickets?status=all&sort_by=created_at&sort_order=desc
+Content-Type: application/json
+
+###
+GET {{apiUrl}}/tags
+Content-Type: application/json
+
+### 8.2 Complex Query with All Parameters
+GET {{apiUrl}}/tickets?status=pending&tags=1,2,3&tag_filter_mode=or&search=bug&sort_by=updated_at&sort_order=desc
+Content-Type: application/json
+
+################################################################################
+### End of Tests
+################################################################################
